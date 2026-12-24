@@ -42,12 +42,12 @@ class CustomerServiceTest {
         customer = CustomerTestFactory.createCustomer();
 
         customerResponse = new CustomerResponse(
-                "Joao", "Silva", "551192200505",
+                1L,"Joao", "Silva", "551192200505",
                 "joao@email.com", "Rua A"
         );
 
         updatedCustomerResponse = new CustomerResponse(
-                "Joao", "Silva", "551199999999",
+                1L,"Joao", "Silva", "551199999999",
                 "joao@email.com", "Rua B"
         );
 
