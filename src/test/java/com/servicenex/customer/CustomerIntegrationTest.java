@@ -2,6 +2,7 @@
 package com.servicenex.customer;
 
 import com.servicenex.TestContainersConfiguration;
+import com.servicenex.workorder.WorkOrderRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,6 +25,9 @@ class CustomerIntegrationTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @Autowired
+    private WorkOrderRepository  workOrderRepository;
 
     @Autowired
     private CustomerRepository customerRepository;
@@ -50,6 +54,7 @@ class CustomerIntegrationTest {
 
     @BeforeEach
     void setUp() {
+        workOrderRepository.deleteAll();
         customerRepository.deleteAll();
     }
 
