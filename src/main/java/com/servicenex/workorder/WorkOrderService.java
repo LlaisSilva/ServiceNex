@@ -4,6 +4,9 @@ import com.servicenex.customer.Customer;
 import com.servicenex.customer.CustomerRepository;
 import com.servicenex.servicetype.ServiceType;
 import com.servicenex.servicetype.ServiceTypeRepository;
+import com.servicenex.workorderhistory.WorkOrderHistory;
+import com.servicenex.workorderhistory.WorkOrderHistoryRepository;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.hibernate.sql.Update;
 import org.springframework.http.HttpStatus;
@@ -20,8 +23,10 @@ public class WorkOrderService {
     private final CustomerRepository customerRepository;
     private final ServiceTypeRepository serviceTypeRepository;
     private final WorkOrderMapper workOrderMapper;
+    private final WorkOrderHistoryRepository workOrderHistoryRepository;
 
 
+    @Transactional
     public WorkOrderResponse create(CreateWorkOrderRequest request){
         Customer customer = customerRepository.findById(request.customerId())
                 .orElseThrow(() -> new ResponseStatusException(
@@ -48,8 +53,20 @@ public class WorkOrderService {
                 .build();
 
         WorkOrder savedWorkOrder = workOrderRepository.save(workOrder);
+
+        WorkOrderHistory history = WorkOrderHistory.builder()
+                .workOrder(savedWorkOrder)
+                .oldStatus(null)
+                .newStatus(WorkOrderStatus.OPEN)
+                .description("Work order create")
+                .build();
+
+
+        workOrderHistoryRepository.save(history);
+
         return workOrderMapper.toResponse(savedWorkOrder);
     }
+
     public WorkOrderResponse findById(Long id){
         WorkOrder workOrder = workOrderRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(
@@ -103,6 +120,7 @@ public class WorkOrderService {
         return workOrderMapper.toResponse(updatedWorkOrder);
     }
 
+    @Transactional
     public WorkOrderResponse updateStatus(Long id, UpdateWorkOrderStatusRequest request){
         WorkOrder workOrder = workOrderRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(
@@ -142,12 +160,19 @@ public class WorkOrderService {
 
         WorkOrder updatedWorkOrder = workOrderRepository.save(workOrder);
 
+        WorkOrderHistory history = WorkOrderHistory
+                .builder()
+                .workOrder(updatedWorkOrder)
+                .oldStatus(currentStatus)
+                .newStatus(newStatus)
+                .description("Work order status changed")
+                .build();
+
+        workOrderHistoryRepository.save(history);
+
         return workOrderMapper.toResponse(updatedWorkOrder);
     }
 
-    public void Delete(Long id){
-        
-    }
 
 
 }
