@@ -2,6 +2,7 @@
 package com.servicenex.customer;
 
 import com.servicenex.TestContainersConfiguration;
+import com.servicenex.testutil.TestDatabaseCleaner;
 import com.servicenex.workorder.WorkOrderRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -21,7 +22,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @ActiveProfiles("test")
 @Import(TestContainersConfiguration.class)
 @AutoConfigureMockMvc
-class CustomerIntegrationTest {
+public class CustomerIntegrationTest {
 
     @Autowired
     private MockMvc mockMvc;
@@ -31,6 +32,9 @@ class CustomerIntegrationTest {
 
     @Autowired
     private CustomerRepository customerRepository;
+
+    @Autowired
+    private TestDatabaseCleaner testDatabaseCleaner;
 
     private static final String CUSTOMER_REQUEST = """
             {
@@ -52,10 +56,10 @@ class CustomerIntegrationTest {
             }
             """;
 
+
     @BeforeEach
     void setUp() {
-        workOrderRepository.deleteAll();
-        customerRepository.deleteAll();
+       testDatabaseCleaner.clean();
     }
 
     private Customer saveCustomer() {

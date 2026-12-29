@@ -61,7 +61,7 @@ public class ServiceTypeServiceTest {
     }
 
     @Test
-    void create_shouldSaveAndReturnServiceType() {
+    void shouldCreateAndReturnServiceType_whenRequestIsValid() {
         when(serviceTypeRepository.save(any(ServiceType.class)))
                 .thenReturn(serviceType);
 
@@ -90,7 +90,7 @@ public class ServiceTypeServiceTest {
     }
 
     @Test
-    void findById_shouldReturnServiceType_whenIdExists() {
+    void shouldReturnServiceType_whenIdExists() {
         when(serviceTypeRepository.findById(1L))
                 .thenReturn(Optional.of(serviceType));
 
@@ -106,7 +106,7 @@ public class ServiceTypeServiceTest {
     }
 
     @Test
-    void findById_shouldThrowNotFound_whenIdDoesNotExist() {
+    void shouldThrowNotFound_whenIdDoesNotExist() {
         when(serviceTypeRepository.findById(99L))
                 .thenReturn(Optional.empty());
 
@@ -121,7 +121,7 @@ public class ServiceTypeServiceTest {
     }
 
     @Test
-    void findAll_shouldReturnServiceTypes() {
+    void shouldReturnServiceTypes_whenServiceTypesExist() {
         ServiceType secondServiceType =
                 ServiceTypeTestFactory.createServiceType(
                         "Battery change",
@@ -156,7 +156,7 @@ public class ServiceTypeServiceTest {
     }
 
     @Test
-    void findAll_shouldReturnEmptyList_whenThereAreNoServiceTypes() {
+    void shouldReturnEmptyList_whenThereAreNoServiceTypes() {
         when(serviceTypeRepository.findAll())
                 .thenReturn(List.of());
 
@@ -169,7 +169,7 @@ public class ServiceTypeServiceTest {
     }
 
     @Test
-    void update_shouldUpdateAndReturnServiceType() {
+    void shouldUpdateAndReturnServiceType_whenRequestIsValid() {
         when(serviceTypeRepository.findById(1L))
                 .thenReturn(Optional.of(serviceType));
 
@@ -204,7 +204,7 @@ public class ServiceTypeServiceTest {
     }
 
     @Test
-    void update_shouldThrowNotFound_whenIdDoesNotExist() {
+    void shouldThrowNotFound_whenUpdatingNonExistingServiceType() {
         when(serviceTypeRepository.findById(99L))
                 .thenReturn(Optional.empty());
 
@@ -222,7 +222,7 @@ public class ServiceTypeServiceTest {
     }
 
     @Test
-    void update_shouldThrowBadRequest_whenNameIsBlank() {
+    void shouldThrowBadRequest_whenNameIsBlank() {
         UpdateServiceTypeRequest request =
                 ServiceTypeTestFactory.updateRequest("   ", null, null);
 
@@ -240,7 +240,7 @@ public class ServiceTypeServiceTest {
     }
 
     @Test
-    void update_shouldThrowBadRequest_whenDescriptionIsBlank() {
+    void shouldThrowBadRequest_whenDescriptionIsBlank() {
         UpdateServiceTypeRequest request =
                 ServiceTypeTestFactory.updateRequest(null, "   ", null);
 
@@ -258,7 +258,7 @@ public class ServiceTypeServiceTest {
     }
 
     @Test
-    void update_shouldThrowConflict_whenNameAlreadyExists() {
+    void shouldThrowConflict_whenNameAlreadyExists() {
         UpdateServiceTypeRequest request =
                 ServiceTypeTestFactory.updateRequest(
                         "Battery change",
@@ -283,7 +283,7 @@ public class ServiceTypeServiceTest {
     }
 
     @Test
-    void deactivate_shouldSetActiveToFalse() {
+    void shouldDeactivateServiceType_whenIdExists() {
         when(serviceTypeRepository.findById(1L))
                 .thenReturn(Optional.of(serviceType));
 
@@ -299,7 +299,7 @@ public class ServiceTypeServiceTest {
     }
 
     @Test
-    void deactivate_shouldThrowNotFound_whenIdDoesNotExist() {
+    void shouldThrowNotFound_whenDeactivatingNonExistingServiceType() {
         when(serviceTypeRepository.findById(99L))
                 .thenReturn(Optional.empty());
 

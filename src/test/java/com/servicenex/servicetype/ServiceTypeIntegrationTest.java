@@ -2,6 +2,7 @@
 package com.servicenex.servicetype;
 
 import com.servicenex.TestContainersConfiguration;
+import com.servicenex.testutil.TestDatabaseCleaner;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,13 +34,16 @@ public class ServiceTypeIntegrationTest {
     @Autowired
     private ServiceTypeRepository serviceTypeRepository;
 
+    @Autowired
+    private TestDatabaseCleaner testDatabaseCleaner;
+
     @BeforeEach
     void setUp() {
-        serviceTypeRepository.deleteAll();
+        testDatabaseCleaner.clean();
     }
 
     @Test
-    void shouldCreateServiceType() throws Exception {
+    void shouldCreateServiceType_whenRequestIsValid() throws Exception {
         CreateServiceTypeRequest request =
                 ServiceTypeTestFactory.createRequest();
 
@@ -57,7 +61,7 @@ public class ServiceTypeIntegrationTest {
     }
 
     @Test
-    void shouldFindServiceTypeById() throws Exception {
+    void shouldReturnServiceType_whenIdExists() throws Exception {
         ServiceType serviceType =
                 serviceTypeRepository.save(
                         ServiceTypeTestFactory.createServiceType()
@@ -73,13 +77,13 @@ public class ServiceTypeIntegrationTest {
     }
 
     @Test
-    void shouldReturnNotFoundWhenServiceTypeDoesNotExist() throws Exception {
+    void shouldReturnNotFound_whenIdDoesNotExist() throws Exception {
         mockMvc.perform(get("/service-types/{id}", 999L))
                 .andExpect(status().isNotFound());
     }
 
     @Test
-    void shouldFindAllServiceTypes() throws Exception {
+    void shouldReturnAllServiceTypes_whenServiceTypesExist() throws Exception {
         serviceTypeRepository.save(
                 ServiceTypeTestFactory.createServiceType()
         );
@@ -102,7 +106,7 @@ public class ServiceTypeIntegrationTest {
     }
 
     @Test
-    void shouldUpdateServiceType() throws Exception {
+    void shouldUpdateServiceType_whenRequestIsValid() throws Exception {
         ServiceType serviceType =
                 serviceTypeRepository.save(
                         ServiceTypeTestFactory.createServiceType()
@@ -138,7 +142,7 @@ public class ServiceTypeIntegrationTest {
     }
 
     @Test
-    void shouldReturnBadRequestWhenNameIsBlank() throws Exception {
+    void shouldReturnBadRequest_whenNameIsBlank() throws Exception {
         ServiceType serviceType =
                 serviceTypeRepository.save(
                         ServiceTypeTestFactory.createServiceType()
@@ -158,7 +162,7 @@ public class ServiceTypeIntegrationTest {
     }
 
     @Test
-    void shouldReturnConflictWhenNameAlreadyExists() throws Exception {
+    void shouldReturnConflict_whenNameAlreadyExists() throws Exception {
         serviceTypeRepository.save(
                 ServiceTypeTestFactory.createServiceType(
                         "Battery change",
@@ -185,7 +189,7 @@ public class ServiceTypeIntegrationTest {
     }
 
     @Test
-    void shouldDeactivateServiceType() throws Exception {
+    void shouldDeactivateServiceType_whenIdExists() throws Exception {
         ServiceType serviceType =
                 serviceTypeRepository.save(
                         ServiceTypeTestFactory.createServiceType()
@@ -205,7 +209,7 @@ public class ServiceTypeIntegrationTest {
     }
 
     @Test
-    void shouldReturnNotFoundWhenDeactivatingNonExistingServiceType()
+    void shouldReturnNotFound_whenDeactivatingNonExistingServiceType()
             throws Exception {
         mockMvc.perform(delete("/service-types/{id}", 999L))
                 .andExpect(status().isNotFound());

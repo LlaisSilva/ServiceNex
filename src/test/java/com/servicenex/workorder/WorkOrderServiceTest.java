@@ -7,6 +7,7 @@ import com.servicenex.customer.Customer;
 import com.servicenex.servicetype.ServiceType;
 import com.servicenex.customer.CustomerRepository;
 import com.servicenex.servicetype.ServiceTypeRepository;
+import com.servicenex.workorderhistory.WorkOrderHistoryRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -24,7 +25,9 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-class WorkOrderServiceTest {
+public class WorkOrderServiceTest {
+    @Mock
+    private WorkOrderHistoryRepository workOrderHistoryRepository;
 
     @Mock
     private WorkOrderRepository workOrderRepository;
@@ -48,7 +51,7 @@ class WorkOrderServiceTest {
     // CREATE
 
     @Test
-    void shouldCreateWorkOrder() {
+    void shouldCreateWorkOrder_whenRequestIsValid() {
         Customer customer = mock(Customer.class);
         ServiceType serviceType = mock(ServiceType.class);
 
@@ -87,7 +90,7 @@ class WorkOrderServiceTest {
     }
 
     @Test
-    void shouldThrowExceptionWhenCustomerDoesNotExist() {
+    void shouldThrowException_whenCustomerDoesNotExist() {
         CreateWorkOrderRequest request =
                 WorkOrderTestFactory.createRequest(1L, 1L);
 
@@ -101,7 +104,7 @@ class WorkOrderServiceTest {
     }
 
     @Test
-    void shouldThrowExceptionWhenServiceTypeDoesNotExist() {
+    void shouldThrowException_whenServiceTypeDoesNotExist() {
         Customer customer = mock(Customer.class);
 
         CreateWorkOrderRequest request =
@@ -120,7 +123,7 @@ class WorkOrderServiceTest {
     }
 
     @Test
-    void shouldThrowExceptionWhenServiceTypeIsInactive() {
+    void shouldThrowException_whenServiceTypeIsInactive() {
         Customer customer = mock(Customer.class);
         ServiceType serviceType = mock(ServiceType.class);
 
@@ -145,7 +148,7 @@ class WorkOrderServiceTest {
     // FIND BY ID
 
     @Test
-    void shouldFindWorkOrderById() {
+    void shouldReturnWorkOrder_whenIdExists() {
         Customer customer = mock(Customer.class);
         ServiceType serviceType = mock(ServiceType.class);
 
@@ -166,7 +169,7 @@ class WorkOrderServiceTest {
     }
 
     @Test
-    void shouldThrowExceptionWhenWorkOrderDoesNotExist() {
+    void shouldThrowException_whenWorkOrderDoesNotExist() {
         when(workOrderRepository.findById(1L))
                 .thenReturn(Optional.empty());
 
@@ -180,7 +183,7 @@ class WorkOrderServiceTest {
     // FIND ALL
 
     @Test
-    void shouldFindAllWorkOrders() {
+    void shouldReturnWorkOrders_whenWorkOrdersExist() {
         Customer customer = mock(Customer.class);
         ServiceType serviceType = mock(ServiceType.class);
 
@@ -200,7 +203,7 @@ class WorkOrderServiceTest {
     }
 
     @Test
-    void shouldReturnEmptyListWhenThereAreNoWorkOrders() {
+    void shouldReturnEmptyList_whenThereAreNoWorkOrders() {
         when(workOrderRepository.findAll())
                 .thenReturn(List.of());
 
@@ -213,7 +216,7 @@ class WorkOrderServiceTest {
     // UPDATE
 
     @Test
-    void shouldUpdateWorkOrderDescription() {
+    void shouldUpdateWorkOrderDescription_whenRequestIsValid() {
         Customer customer = mock(Customer.class);
         ServiceType serviceType = mock(ServiceType.class);
 
@@ -243,7 +246,7 @@ class WorkOrderServiceTest {
     }
 
     @Test
-    void shouldThrowExceptionWhenUpdatingNonexistentWorkOrder() {
+    void shouldThrowException_whenUpdatingNonexistentWorkOrder() {
         when(workOrderRepository.findById(1L))
                 .thenReturn(Optional.empty());
 
@@ -257,7 +260,7 @@ class WorkOrderServiceTest {
     }
 
     @Test
-    void shouldThrowExceptionWhenUpdatingWithInactiveServiceType() {
+    void shouldThrowException_whenUpdatingWithInactiveServiceType() {
         Customer customer = mock(Customer.class);
         ServiceType currentServiceType = mock(ServiceType.class);
         ServiceType inactiveServiceType = mock(ServiceType.class);
@@ -283,7 +286,7 @@ class WorkOrderServiceTest {
     }
 
     @Test
-    void shouldThrowExceptionWhenDescriptionIsBlank() {
+    void shouldThrowException_whenDescriptionIsBlank() {
         Customer customer = mock(Customer.class);
         ServiceType serviceType = mock(ServiceType.class);
 
@@ -306,7 +309,7 @@ class WorkOrderServiceTest {
     // UPDATE STATUS
 
     @Test
-    void shouldUpdateStatusFromOpenToInProgress() {
+    void shouldUpdateStatusToInProgress_whenCurrentStatusIsOpen() {
         Customer customer = mock(Customer.class);
         ServiceType serviceType = mock(ServiceType.class);
 
@@ -339,7 +342,7 @@ class WorkOrderServiceTest {
     }
 
     @Test
-    void shouldUpdateStatusFromInProgressToWaitingForParts() {
+    void shouldUpdateStatusToWaitingForParts_whenCurrentStatusIsInProgress() {
         Customer customer = mock(Customer.class);
         ServiceType serviceType = mock(ServiceType.class);
 
@@ -371,7 +374,7 @@ class WorkOrderServiceTest {
     }
 
     @Test
-    void shouldThrowExceptionWhenStatusTransitionIsInvalid() {
+    void shouldThrowException_whenStatusTransitionIsInvalid() {
         Customer customer = mock(Customer.class);
         ServiceType serviceType = mock(ServiceType.class);
 
@@ -397,7 +400,7 @@ class WorkOrderServiceTest {
     }
 
     @Test
-    void shouldNotUpdateStatusWhenWorkOrderIsCompleted() {
+    void shouldThrowException_whenUpdatingStatusOfCompletedWorkOrder() {
         Customer customer = mock(Customer.class);
         ServiceType serviceType = mock(ServiceType.class);
 
@@ -425,7 +428,7 @@ class WorkOrderServiceTest {
     }
 
     @Test
-    void shouldThrowExceptionWhenUpdatingStatusOfNonexistentWorkOrder() {
+    void shouldThrowException_whenUpdatingStatusOfNonexistentWorkOrder() {
         UpdateWorkOrderStatusRequest request =
                 WorkOrderTestFactory.createStatusRequest(
                         WorkOrderStatus.IN_PROGRESS

@@ -11,7 +11,8 @@ import com.servicenex.servicetype.ServiceTypeRepository;
 import com.servicenex.servicetype.ServiceTypeTestFactory;
 
 
-
+import com.servicenex.testutil.TestDatabaseCleaner;
+import com.servicenex.workorderhistory.WorkOrderHistoryRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -31,10 +32,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @ActiveProfiles("test")
 @Import(TestContainersConfiguration.class)
 @AutoConfigureMockMvc
-class WorkOrderIntegrationTest {
+public class WorkOrderIntegrationTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @Autowired
+    private WorkOrderHistoryRepository workOrderHistoryRepository;
+
 
     @Autowired
     private WorkOrderRepository workOrderRepository;
@@ -44,13 +49,13 @@ class WorkOrderIntegrationTest {
 
     @Autowired
     private ServiceTypeRepository serviceTypeRepository;
+    @Autowired
+    private TestDatabaseCleaner testDatabaseCleaner;
 
 
     @BeforeEach
     void setUp() {
-        workOrderRepository.deleteAll();
-        serviceTypeRepository.deleteAll();
-        customerRepository.deleteAll();
+        testDatabaseCleaner.clean();
     }
 
 
